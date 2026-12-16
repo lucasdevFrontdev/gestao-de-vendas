@@ -28,7 +28,7 @@
     <meta name="robots" content="index, follow">
 </head>
 <body>
-    <div id="particles-js"></div>
+    
 
     <main class="container sales-shell">
         <header class="app-header">
@@ -44,7 +44,7 @@
                 <span class="section-kicker">GESTÃO DE VENDAS</span>
                 <h1 id="page-title">Cada venda,<br><em>bem acompanhada.</em></h1>
                 <p>Registre os aparelhos, acompanhe os valores e tenha o lucro de cada venda organizado em um só lugar.</p>
-                <button id="startButton" class="btn btn-primary"><span>+</span> Registrar uma venda</button>
+                <button id="startButton" class="btn btn-primary" type="button"><span>+</span> Registrar uma venda</button>
             </div>
             <div class="welcome-aside" aria-hidden="true">
                 <div class="aside-mark">C<span>.</span></div>
@@ -63,8 +63,8 @@
                     </div>
                     <div class="modal-body bg-dark">
                         <p id="questionText" class="text-white"></p>
-                        <input type="text" id="answerInput" class="form-control text-capitalize bg-primary-subtle">
-                        <select id="answerSelect" class="form-control text-capitalize bg-primary-subtle" style="display: none;"></select>
+                        <input type="text" id="answerInput" class="form-control" autocomplete="off">
+                        <select id="answerSelect" class="form-control" style="display: none;"></select>
                     </div>
                     <div class="modal-footer bg-dark">
                         <button type="button" class="btn" id="backButton" style="display: none;">Voltar</button>
@@ -74,33 +74,40 @@
             </div>
         </div>
     
+        <section class="summary-grid" aria-label="Resumo das vendas">
+            <article class="summary-card"><span>Vendas registradas</span><strong id="totalSales">0</strong><small>Quantidade de aparelhos</small></article>
+            <article class="summary-card"><span>Valor em vendas</span><strong id="totalRevenue">R$ 0,00</strong><small>Total vendido aos clientes</small></article>
+            <article class="summary-card summary-profit"><span>Lucro acumulado</span><strong id="totalProfit">R$ 0,00</strong><small>Vendas menos custo do fornecedor</small></article>
+        </section>
+
         <section class="records-section" aria-labelledby="records-title">
             <div class="records-heading">
-                <div><span class="section-kicker">ACOMPANHAMENTO</span><h2 id="records-title">Vendas registradas</h2><p>Os dados adicionados nesta sessão aparecem aqui.</p></div>
-                <span class="records-label">REGISTROS</span>
+                <div><span class="section-kicker">ACOMPANHAMENTO</span><h2 id="records-title">Vendas registradas</h2><p>Todos os registros desta sessão ficam reunidos nesta tabela.</p></div>
+                <div class="records-actions">
+                    <span class="records-label" id="recordsCount">0 REGISTROS</span>
+                    <button id="clearButton" class="btn-clear" type="button" hidden>Limpar tabela</button>
+                </div>
             </div>
-            <div class="table-scroll">
-        <table id="dataTable" class="table table-striped mt-4" style="display: none;">
-            <thead>
-                <tr>
-                    <th>Data</th>
-                    <th>Modelo e GB</th>
-                    <th>Tipo</th>
-                    <th>IMEI 1</th>
-                    <th>IMEI 2</th>
-                    <th>Marca</th>
-                    <th>SD Bateria</th>
-                    <th>Valor do Fornecedor</th>
-                    <th>Valor para o Cliente</th>
-                    <th>Lucro</th>
-                </tr>
-            </thead>
-            <tbody id="dataBody">
-            </tbody>
-        </table>
+            <div id="emptyState" class="empty-state">
+                <div class="empty-icon" aria-hidden="true">＋</div>
+                <strong>Nenhuma venda por enquanto</strong>
+                <p>Quando você registrar um aparelho, os detalhes vão aparecer aqui.</p>
             </div>
+            <div class="table-scroll" id="tableWrap" hidden>
+                <table id="dataTable" class="table" aria-label="Lista de vendas registradas">
+                    <thead><tr>
+                        <th>Data</th><th>Modelo</th><th>Armazenamento</th><th>Tipo</th>
+                        <th>Marca</th><th>IMEI 1</th><th>IMEI 2</th><th>Bateria</th>
+                        <th>Custo</th><th>Venda</th><th>Lucro</th>
+                    </tr></thead>
+                    <tbody id="dataBody"></tbody>
+                </table>
+            </div>
+            <p class="table-footnote" id="tableFootnote" hidden>Os valores são calculados automaticamente com base no custo e no preço de venda informados.</p>
         </section>
-        <button id="saveButton" class="btn btn-success mt-4" style="display: none;">Baixar relatório em PDF</button>
+        <div class="export-row">
+            <button id="saveButton" class="btn btn-success" type="button" hidden>↓ Baixar relatório em PDF</button>
+        </div>
     </main>
 
     <!-- JavaScript Links -->
@@ -108,281 +115,7 @@
     <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.70/pdfmake.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.70/vfs_fonts.js"></script>
-    <script src="https://cdn.emailjs.com/dist/email.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
-    <script>
-    
-    $(document).ready(function() {
-        var questions = [
-            { text: 'Qual a data? (xx/xx/xxxx)', field: 'data', type: 'text' },
-            { text: 'Qual o aparelho/modelo?', field: 'modelo', type: 'text' },
-            { text: 'Quantos GB?', field: 'gb', type: 'text' },
-            { text: 'Qual o tipo?', field: 'tipo', type: 'select', options: ['Lacrado', 'Seminovo'] },
-            { text: 'Qual a marca?', field: 'marca', type: 'select', options: ['Apple', 'Xiaomi', 'Realme'] },
-            { text: 'Qual o IMEI 1?', field: 'imei1', type: 'text' },
-            { text: 'Qual o IMEI 2?', field: 'imei2', type: 'text' },
-            { text: 'Qual a saúde da bateria?', field: 'sdBateria', type: 'text' },
-            { text: 'Valor do Fornecedor?', field: 'fornecedor', type: 'text' },
-            { text: 'Valor para o cliente?', field: 'cliente', type: 'text' }
-        ];
-        var currentIndex = 0;
-        var formData = {};
-    
-        $('#startButton').click(function() {
-            $('#questionModal').modal('show');
-            showQuestion(currentIndex);
-        });
-    
-        $('#continueButton').click(function() {
-            var answer = questions[currentIndex].type === 'select' ? $('#answerSelect').val() : $('#answerInput').val().trim();
-            if (answer) {
-                formData[questions[currentIndex].field] = answer;
-                currentIndex++;
-                if (currentIndex < questions.length) {
-                    showQuestion(currentIndex);
-                } else {
-                    $('#questionModal').modal('hide');
-                    showDataTable();
-                }
-            } else {
-                alert('Por favor, preencha o campo antes de continuar.');
-            }
-        });
-    
-        $('#backButton').click(function() {
-            currentIndex--;
-            showQuestion(currentIndex);
-        });
-    
-        function showQuestion(index) {
-            $('#questionText').text(questions[index].text);
-            if (questions[index].type === 'select') {
-                $('#answerInput').hide();
-                $('#answerSelect').empty().append(new Option('Selecionar', '')).show();
-                questions[index].options.forEach(function(option) {
-                    $('#answerSelect').append(new Option(option, option));
-                });
-            } else {
-                $('#answerSelect').hide();
-                $('#answerInput').val('').show();
-            }
-            $('#backButton').toggle(index > 0);
-        }
-    
-        function showDataTable() {
-            $('#dataBody').empty();
-            var fornecedor = parseFloat(formData.fornecedor.replace(',', '.')) || 0;
-            var cliente = parseFloat(formData.cliente.replace(',', '.')) || 0;
-            var lucro = cliente - fornecedor;
-    
-            var newRow = '<tr>' +
-                '<td>' + formData.data + '</td>' +
-                '<td>' + formData.modelo + ' ' + formData.gb + 'GB</td>' +
-                '<td>' + formData.tipo + '</td>' +
-                '<td>' + formData.imei1 + '</td>' +
-                '<td>' + formData.imei2 + '</td>' +
-                '<td>' + formData.marca + '</td>' +
-                '<td>' + formData.sdBateria + '</td>' +
-                '<td>R$ ' + formData.fornecedor + '</td>' +
-                '<td>R$ ' + formData.cliente + '</td>' +
-                '<td>R$ ' + lucro.toFixed(2).replace('.', ',') + '</td>' +
-                '</tr>';
-    
-            $('#dataBody').append(newRow);
-            $('#dataTable').show();
-            $('#saveButton').show();
-    
-            // Após mostrar a tabela, envie o e-mail com o PDF
-            sendEmailWithPDF(formData.data,formData.modelo,formData.tipo,formData.imei1,formData.imei2,formData.marca,formData.sdBateria,formData.fornecedor,formData.cliente,formData.lucro);
-        }
-    
-        function sendEmailWithPDF() {
-            var tableBody = [
-                ['Data', 'Modelo e GB', 'Tipo', 'IMEI 1', 'IMEI 2', 'Marca', 'SD Bateria', 'Valor do Fornecedor', 'Valor para o Cliente', 'Lucro']
-            ];
 
-            $('#dataTable tbody tr').each(function() {
-                var row = [];
-                $(this).find('td').each(function() {
-                    row.push($(this).text());
-                });
-                tableBody.push(row);
-            });
-
-            var docDefinition = {
-                content: [
-                    { text: 'Dados da Tabela', style: 'header' },
-                    {
-                        table: {
-                            body: tableBody
-                        }
-                    }
-                ],
-                styles: {
-                    header: {
-                        fontSize: 18,
-                        bold: true,
-                        margin: [0, 0, 0, 10]
-                    }
-                }
-            };
-
-            $('#startButton').animate({
-                opacity: 'toggle'
-            });
-
-            $('body').css({
-                'background-image': 'none',
-                'background-color': 'transparent',
-                'background-attachment': 'initial',
-                'background-position': 'initial',
-                'background-repeat': 'initial',
-                'background-size': 'initial'
-            });
-            $('body::before').css({
-                'background-image': 'none',
-                'background-color': '#000',
-                'background-attachment': 'initial',
-                'background-position': 'initial',
-                'background-repeat': 'initial',
-                'background-size': 'initial'
-            });
-
-            $('.start').animate({
-                opacity: 'toggle'
-            });
-
-
-
-            pdfMake.createPdf(docDefinition).download('tabela_dados.pdf');
-
-            var emailParams = {
-                to_email: 'renaneduardolvr@gmail.com',
-                from_name: 'Renan',
-                message: 'Segue em anexo a tabela de dados.',
-                attachment: docDefinition
-            };
-
-            emailjs.send('9aTzRrFWxWzQuth64KKy7', 'template_id', emailParams)
-                .then(function(response) {
-                    console.log('E-mail enviado com sucesso!', response);
-                })
-                .catch(function(error) {
-                    console.error('Erro ao enviar o e-mail', error);
-                });
-        }
-    });
-
-</script>
-
-<script>
-    particlesJS('particles-js', {
-        "particles": {
-            "number": {
-                "value": 80,
-                "density": {
-                    "enable": true,
-                    "value_area": 800 // Ajuste a densidade conforme necessário
-                }
-            },
-            "color": {
-                "value": "#ffffff" // Cor das partículas
-            },
-            "shape": {
-                "type": "circle", // Tipo de forma das partículas (pode ser "circle", "edge", "triangle", etc.)
-                "stroke": {
-                    "width": 0,
-                    "color": "#000000" // Cor da borda da forma, se houver
-                },
-                "polygon": {
-                    "nb_sides": 5 // Número de lados para polígonos, se aplicável
-                }
-            },
-            "opacity": {
-                "value": 0.5, // Opacidade das partículas
-                "random": false, // Opacidade aleatória
-                "anim": {
-                    "enable": false,
-                    "speed": 1,
-                    "opacity_min": 0.1,
-                    "sync": false
-                }
-            },
-            "size": {
-                "value": 5, // Tamanho das partículas
-                "random": true, // Tamanho aleatório das partículas
-                "anim": {
-                    "enable": false,
-                    "speed": 40,
-                    "size_min": 0.1,
-                    "sync": false
-                }
-            },
-            "line_linked": {
-                "enable": true,
-                "distance": 150, // Distância entre as partículas ligadas
-                "color": "#ffffff", // Cor das linhas ligadas entre as partículas
-                "opacity": 0.4, // Opacidade das linhas ligadas
-                "width": 1 // Largura das linhas ligadas
-            },
-            "move": {
-                "enable": true,
-                "speed": 4, // Velocidade de movimento das partículas
-                "direction": "none", // Direção de movimento das partículas ("none", "top", "top-right", etc.)
-                "random": false, // Movimento aleatório das partículas
-                "straight": false, // Movimento em linha reta
-                "out_mode": "out", // Modo de saída das partículas ("out", "bounce")
-                "bounce": false,
-                "attract": {
-                    "enable": false,
-                    "rotateX": 600,
-                    "rotateY": 1200
-                }
-            }
-        },
-        "interactivity": {
-            "detect_on": "canvas",
-            "events": {
-                "onhover": {
-                    "enable": true,
-                    "mode": "repulse" // Modo de interação ao passar o mouse ("repulse", "grab", "bubble", "push", etc.)
-                },
-                "onclick": {
-                    "enable": true,
-                    "mode": "push" // Modo de interação ao clicar ("push", "remove", "bubble", etc.)
-                },
-                "resize": true
-            },
-            "modes": {
-                "grab": {
-                    "distance": 400, // Distância para o modo "grab"
-                    "line_linked": {
-                        "opacity": 1
-                    }
-                },
-                "bubble": {
-                    "distance": 400,
-                    "size": 40,
-                    "duration": 2,
-                    "opacity": 8,
-                    "speed": 3
-                },
-                "repulse": {
-                    "distance": 200, // Distância para o modo "repulse"
-                    "duration": 0.4
-                },
-                "push": {
-                    "particles_nb": 4 // Número de partículas adicionadas ao clicar
-                },
-                "remove": {
-                    "particles_nb": 2 // Número de partículas removidas ao clicar
-                }
-            }
-        },
-        "retina_detect": true // Detectar retina para partículas de alta resolução
-    });
-    
-</script>
-
-    </body>
-    </html>
+    <script src="js/custom.js"></script>
+</body>
+</html>
