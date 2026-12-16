@@ -29,9 +29,12 @@
     function parseMoney(value) {
         const cleaned = String(value).trim().replace(/R\$\s?/gi, "").replace(/\s/g, "");
         if (!cleaned) return NaN;
-        const normalized = cleaned.includes(",")
-            ? cleaned.replace(/\./g, "").replace(",", ".")
-            : cleaned;
+        let normalized = cleaned;
+        if (cleaned.includes(",")) {
+            normalized = cleaned.replace(/\./g, "").replace(",", ".");
+        } else if (/^\d{1,3}(\.\d{3})+$/.test(cleaned)) {
+            normalized = cleaned.replace(/\./g, "");
+        }
         const result = Number(normalized);
         return Number.isFinite(result) && result >= 0 ? result : NaN;
     }
