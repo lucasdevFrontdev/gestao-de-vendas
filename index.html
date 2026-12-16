@@ -1,27 +1,27 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RenanDesigner | Gestão De Vendas</title>
-    <meta name="description" content="Site de Gestão vendas de Renan, celulares Central Do Importados">
-    <meta name="keywords" content="Central Do Importados, loja de celulares, vendas de celulares">
-    <meta name="author" content="Renan">
-    <meta name="theme-color" content="#000000">
+    <title>Controle de vendas | Central do Importados</title>
+    <meta name="description" content="Controle interno de vendas e margem de lucro da Central do Importados.">
+    <meta name="keywords" content="controle de vendas, celulares, gestão de vendas">
+    <meta name="author" content="Central do Importados">
+    <meta name="theme-color" content="#f4f6f5">
     <!-- CSS Links -->
     <link rel="shortcut icon" href="assents/imagens/logo central do importados(2).jpg" type="image/x-icon">
     <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css">
     <link rel="stylesheet" href="css/custom.css">
     <!-- Open Graph Meta Tags -->
-    <meta property="og:title" content="RenanDesigner | Gestão De Vendas">
-    <meta property="og:description" content="Site de Gestão vendas de Renan, celulares Central Do Importados">
+    <meta property="og:title" content="Controle de vendas | Central do Importados">
+    <meta property="og:description" content="Controle interno de vendas e margem de lucro da Central do Importados.">
     <meta property="og:image" content="assents/imagens/logo central do importados(2).jpg">
     <meta property="og:url" content="https://lucasdevFrontdev.github.io/gestao-de-vendas/">
     <meta property="og:type" content="website">
     <!-- Twitter Card Meta Tags -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="RenanDesigner | Gestão De Vendas">
-    <meta name="twitter:description" content="Site de Gestão vendas de Renan, celulares Central Do Importados">
+    <meta name="twitter:title" content="Controle de vendas | Central do Importados">
+    <meta name="twitter:description" content="Controle interno de vendas e margem de lucro da Central do Importados.">
     <meta name="twitter:image" content="assents/imagens/logo central do importados(2).jpg">
     <meta name="twitter:url" content="https://lucasdevFrontdev.github.io/gestao-de-vendas/">
     <!-- Additional Meta Tags -->
@@ -30,9 +30,27 @@
 <body>
     <div id="particles-js"></div>
 
-    <div class="container">
-        <h4 class="h2-trafe">TRAFEGO DE VENDAS</h4>
-        <button id="startButton" class="btn btn-primary">Começar</button>
+    <main class="container sales-shell">
+        <header class="app-header">
+            <a class="brand-lockup" href="#" aria-label="Central do Importados — início">
+                <img src="assents/imagens/logo_central_do_importados_2_-removebg-preview.png" alt="Central do Importados">
+                <span><strong>Central do Importados</strong><small>CONTROLE INTERNO</small></span>
+            </a>
+            <span class="status-pill"><span></span> Área de gestão</span>
+        </header>
+
+        <section class="welcome-panel" aria-labelledby="page-title">
+            <div class="welcome-copy">
+                <span class="section-kicker">GESTÃO DE VENDAS</span>
+                <h1 id="page-title">Cada venda,<br><em>bem acompanhada.</em></h1>
+                <p>Registre os aparelhos, acompanhe os valores e tenha o lucro de cada venda organizado em um só lugar.</p>
+                <button id="startButton" class="btn btn-primary"><span>+</span> Registrar uma venda</button>
+            </div>
+            <div class="welcome-aside" aria-hidden="true">
+                <div class="aside-mark">C<span>.</span></div>
+                <p>Organização simples.<br>Decisões melhores.</p>
+            </div>
+        </section>
     
         <div id="questionModal" class="modal fade" tabindex="-1" role="dialog">
             <div class="modal-dialog" role="document">
@@ -56,6 +74,12 @@
             </div>
         </div>
     
+        <section class="records-section" aria-labelledby="records-title">
+            <div class="records-heading">
+                <div><span class="section-kicker">ACOMPANHAMENTO</span><h2 id="records-title">Vendas registradas</h2><p>Os dados adicionados nesta sessão aparecem aqui.</p></div>
+                <span class="records-label">REGISTROS</span>
+            </div>
+            <div class="table-scroll">
         <table id="dataTable" class="table table-striped mt-4" style="display: none;">
             <thead>
                 <tr>
@@ -74,8 +98,10 @@
             <tbody id="dataBody">
             </tbody>
         </table>
-        <button id="saveButton" class="btn btn-success mt-4" style="display: none;">Salvar Tabela</button>
-    </div>
+            </div>
+        </section>
+        <button id="saveButton" class="btn btn-success mt-4" style="display: none;">Baixar relatório em PDF</button>
+    </main>
 
     <!-- JavaScript Links -->
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
