@@ -56,13 +56,13 @@
             <div class="modal-dialog" role="document">
                 <div class="modal-content">
                     <div class="modal-header bg-dark">
-                        <h5 class="modal-title text-white">Pergunta</h5>
+                        <div><h5 class="modal-title text-white">Nova venda</h5><div class="question-progress" role="progressbar" aria-label="Progresso do cadastro" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="questionProgress"></span></div></div>
                         <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
                             <span aria-hidden="true">&times;</span>
                         </button>
                     </div>
                     <div class="modal-body bg-dark">
-                        <p id="questionText" class="text-white"></p>
+                        <p id="questionText" class="text-white"></p><p id="formFeedback" class="form-feedback" role="alert" hidden></p>
                         <input type="text" id="answerInput" class="form-control" autocomplete="off">
                         <select id="answerSelect" class="form-control" style="display: none;"></select>
                     </div>
